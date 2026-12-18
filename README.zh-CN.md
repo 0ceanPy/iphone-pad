@@ -2,9 +2,15 @@
 
 [English](README.md) · 简体中文 · [安全说明](SECURITY.md) · [贡献指南](CONTRIBUTING.md)
 
-首次使用请先按[构建说明](#从源码构建)生成桌面程序，推荐使用 HTTPS 版。
+也可按[构建说明](#从源码构建)生成桌面程序，推荐使用 HTTPS 版。
 
 在可信局域网内，用 iPhone Safari 控制 Windows 或 Mac。手机无需安装应用。V2.4 增加媒体信息与进度控制、PowerPoint 遥控和多电脑切换。
+
+## 下载
+
+登录 GitHub，打开 [Build Pocket Pad](https://github.com/0ceanPy/iphone-pad/actions/workflows/build.yml)，选择 main 分支成功的运行记录，在 Artifacts 下载对应系统的构建包。构建包保留 30 天。解压后再按架构和连接模式解压其中的 ZIP，推荐 HTTPS。
+
+推送代码、提交拉取请求或手动运行均会构建两端。推送如 `v2.4.0` 的版本标签后，[Releases](https://github.com/0ceanPy/iphone-pad/releases) 会发布六个压缩包及 `SHA256SUMS.txt`。Mac 通用版为临时签名，Windows 版未签名。
 
 ## 安装和启动
 

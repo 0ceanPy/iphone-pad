@@ -1,0 +1,90 @@
+name: Build Pocket Pad
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v[0-9]*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos
+            runner: macos-15
+          - platform: windows
+            runner: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - name: Test both connection modes
+        run: |
+          go mod verify
+          go test -race ./...
+          go test -race -tags direct ./...
+          node --test gestures.test.cjs remote.test.cjs
+      - name: Build and verify macOS universal apps
+        if: matrix.platform == 'macos'
+        run: |
+          ./build-mac.sh
+          ./build-mac.sh direct
+          for app in dist/*.app; do
+            lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/PocketPad"
+            codesign --verify --all-architectures "$app"
+          done
+      - name: Cross-compile Windows GUI executables
+        if: matrix.platform == 'windows'
+        run: |
+          GOOS=windows GOARCH=amd64 go vet ./...
+          GOOS=windows GOARCH=arm64 go vet -tags direct ./...
+          ./build-windows.sh
+      - name: Package apps and license notices
+        run: bash .github/package.sh "${{ matrix.platform }}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pocket-pad-${{ matrix.platform }}
+          path: packages/*.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: pocket-pad-*
+          merge-multiple: true
+          path: packages
+      - name: Verify and publish versioned binaries
+        working-directory: packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          files=(pocket-pad-{macos-universal,windows-x64,windows-arm64}-{https,direct}.zip)
+          for file in "${files[@]}"; do unzip -tq "$file"; done
+          sha256sum "${files[@]}" > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
+            --title "Pocket Pad $GITHUB_REF_NAME"

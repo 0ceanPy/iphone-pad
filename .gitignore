@@ -31,3 +31,4 @@ address
 running.lock
 .pad-*
 PocketPad/
+/packages/

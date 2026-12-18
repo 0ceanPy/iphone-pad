@@ -4,9 +4,15 @@ English · [简体中文](README.zh-CN.md) · [Security](SECURITY.md) · [Contri
 
 Use Safari on an iPhone as a trackpad, keyboard and presentation remote for a Mac or Windows PC on the same private IPv4 subnet. The desktop app serves the controls locally. No phone app or cloud account is required. The interface is in Simplified Chinese.
 
+## Downloads
+
+Open [Build Pocket Pad](https://github.com/0ceanPy/iphone-pad/actions/workflows/build.yml), select a successful main run and download the macOS or Windows artifact. Sign in to GitHub for these 30-day builds. Extract the outer archive, then the ZIP for your processor and connection mode. Choose HTTPS by default.
+
+Pushes, pull requests and manual runs build both platforms. Pushing a version tag such as `v2.4.0` also publishes six ZIP files and `SHA256SUMS.txt` under [Releases](https://github.com/0ceanPy/iphone-pad/releases). Mac builds are universal and ad hoc signed. Windows executables are unsigned.
+
 ## Get started
 
-1. [Build the desktop app](#build) and run the HTTPS version. On macOS, move Pocket Pad.app to Applications and grant Accessibility access. On Windows, choose the executable for your CPU. Allow inbound connections only on a trusted private network.
+1. Download or [build the desktop app](#build) and run the HTTPS version. On macOS, move Pocket Pad.app to Applications and grant Accessibility access. On Windows, choose the executable for your CPU. Allow inbound connections only on a trusted private network.
 2. Check the address on the local pairing page. Scan its QR code with the iPhone camera or open the displayed address in Safari and enter the eight-digit code. If Safari warns about the self-signed certificate, compare its SHA-256 fingerprint with the one shown on the computer. Stop if you cannot verify it.
 3. Slide one finger to move the pointer and tap to click. Bookmark the page after pairing. Close the desktop pairing page and keep the tray app running.
 
