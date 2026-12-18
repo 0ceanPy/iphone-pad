@@ -1,0 +1,1649 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  />
+  <title>Pocket Pad</title>
+  <meta name="theme-color" content="#0e1317" /><style>
+    :root {
+      color-scheme: dark;
+      --mint: #95f1cc;
+      --ink: #0e1317;
+      --tile: #232c34;
+      --muted: #a3b1be;
+      --line: #324049;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 680px;
+      background: var(--ink);
+      color: #edf4f8;
+      font: 16px system-ui;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      padding: max(10px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(10px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      gap: 10px;
+    }
+    header,
+    nav,
+    .row,
+    .setting {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+    header {
+      min-height: 38px;
+      justify-content: space-between;
+    }
+    header strong {
+      font-size: 20px;
+      letter-spacing: -0.6px;
+    }
+    header strong:before {
+      content: "";
+      display: inline-block;
+      width: 14px;
+      height: 18px;
+      vertical-align: -3px;
+      border: 2px solid var(--mint);
+      border-radius: 6px;
+      margin-right: 9px;
+      background: linear-gradient(var(--mint), var(--mint)) center 80%/7px 2px
+        no-repeat;
+    }
+    small,
+    #status {
+      font-size: 12px;
+      color: var(--mint);
+    }
+    p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+    form {
+      width: min(340px, 100%);
+      margin: auto;
+      padding-bottom: 12vh;
+    }
+    input,
+    textarea,
+    button {
+      border: 0;
+      border-radius: 14px;
+      font: inherit;
+      min-width: 0;
+      color: inherit;
+      background: var(--tile);
+    }
+    button {
+      min-height: 44px;
+      touch-action: manipulation;
+      cursor: pointer;
+      flex: 1;
+      font-weight: 550;
+      padding: 6px 3px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:active,
+    .primary,
+    .quick .selecting,
+    .media [data-key="playPause"] {
+      background: var(--mint);
+      color: #0d3125;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+    form input,
+    form button {
+      display: block;
+      width: 100%;
+      height: 56px;
+      margin-top: 14px;
+    }
+    form input {
+      text-align: center;
+      font: 24px monospace;
+      letter-spacing: 6px;
+    }
+    main {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+    .quick button {
+      font-size: 14px;
+      background: #1e3230;
+      color: var(--mint);
+    }
+    .quick button:active {
+      color: #102c22;
+      background: var(--mint);
+    }
+    #switcher {
+      touch-action: none;
+    }
+    #pad {
+      position: relative;
+      flex: 1;
+      min-height: 135px;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(#35454e 1px, transparent 1.15px) center/19px 19px,
+        #182127;
+      border: 1px solid var(--line);
+      border-radius: 23px;
+      touch-action: none;
+      text-align: center;
+      overflow: hidden;
+    }
+    #pad p,
+    #pad.choosing:after {
+      background: #182127;
+      padding: 10px;
+      border-radius: 15px;
+      margin: 0;
+      font-size: 13px;
+      line-height: 2;
+    }
+    #pad.active,
+    #pad.choosing {
+      border-color: var(--mint);
+    }
+    #pad.choosing p,
+    #pad.active p {
+      visibility: hidden;
+    }
+    #pad.choosing:after {
+      position: absolute;
+      content: "←  左右滑动选择  →\A松手确认 · 边缘连续切换";
+      white-space: pre;
+      color: var(--mint);
+    }
+    #feedback {
+      position: absolute;
+      bottom: 12px;
+      color: var(--mint);
+      font-size: 13px;
+      background: #182127;
+      border-radius: 10px;
+    }
+    #expand {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      min-width: 44px;
+      background: #223038;
+      color: var(--mint);
+    }
+    svg {
+      display: block;
+      margin: auto;
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    #clicks {
+      gap: 2px;
+    }
+    #clicks button:first-child {
+      border-radius: 14px 4px 4px 14px;
+    }
+    #clicks button:last-child {
+      border-radius: 4px 14px 14px 4px;
+    }
+    #tools {
+      max-height: 42dvh;
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+    section {
+      display: grid;
+      gap: 8px;
+    }
+    #shortcuts {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    #shortcuts button {
+      font-size: 14px;
+    }
+    textarea {
+      flex: 3;
+      height: 58px;
+      padding: 10px;
+      resize: none;
+      -webkit-user-select: text;
+    }
+    .media:first-child button {
+      min-height: 62px;
+    }
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--mint);
+      height: 44px;
+      margin: 0;
+      touch-action: pan-y;
+    }
+    .media:last-child button {
+      flex: 0 0 44px;
+    }
+    output {
+      min-width: 46px;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+    #slides .row:first-child button {
+      min-height: 72px;
+    }
+    #clock {
+      font-size: 18px;
+      flex: 1;
+    }
+    .setting {
+      font-size: 14px;
+      justify-content: space-between;
+    }
+    .setting input[type="checkbox"] {
+      accent-color: var(--mint);
+      width: 22px;
+      height: 22px;
+    }
+    #settings {
+      gap: 2px;
+      padding: 0 5px;
+    }
+    #settings p {
+      margin: 4px 0 10px;
+      font-size: 12px;
+    }
+    #tabs {
+      background: #182127;
+      padding: 5px;
+      border-radius: 19px;
+      gap: 2px;
+    }
+    #tabs button {
+      display: grid;
+      place-items: center;
+      gap: 3px;
+      font-size: 12px;
+      min-height: 54px;
+      border-radius: 14px;
+      background: transparent;
+      color: var(--muted);
+    }
+    #tabs [aria-pressed="true"] {
+      color: var(--mint);
+      background: #27423c;
+    }
+    body.focus {
+      max-width: none;
+    }
+    body.focus header,
+    body.focus main > :not(#pad) {
+      display: none;
+    }
+    body.focus #pad p {
+      visibility: hidden;
+    }
+    @media (max-height: 650px) and (orientation: portrait) {
+      header {
+        min-height: 26px;
+      }
+      main,
+      body {
+        gap: 6px;
+      }
+      #tools {
+        max-height: 32dvh;
+      }
+      .quick button {
+        min-height: 38px;
+      }
+    }
+    @media (orientation: landscape) and (max-height: 600px) {
+      body {
+        max-width: none;
+        gap: 6px;
+      }
+      header {
+        min-height: 22px;
+      }
+      header strong {
+        font-size: 16px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(290px, 39%);
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        gap: 7px 12px;
+      }
+      #pad {
+        grid-area: 1/1/3/2;
+        min-height: 0;
+      }
+      #clicks {
+        grid-area: 3/1/4/2;
+      }
+      .quick {
+        grid-area: 1/2/2/3;
+      }
+      #tools {
+        grid-area: 2/2/3/3;
+        align-self: center;
+        max-height: 100%;
+      }
+      #tabs {
+        grid-area: 3/2/4/3;
+      }
+      #tabs button {
+        min-height: 40px;
+      }
+      #tabs svg {
+        height: 17px;
+      }
+      main[data-mode="pad"] #pad {
+        grid-area: 2/1/3/3;
+      }
+      main[data-mode="pad"] .quick {
+        grid-area: 1/1/2/3;
+      }
+      main[data-mode="pad"] #clicks {
+        grid-column: 1;
+      }
+      body.focus main {
+        display: flex;
+      }
+      section {
+        gap: 5px;
+      }
+      button {
+        min-height: 38px;
+      }
+      form {
+        padding: 0;
+      }
+    }
+    main[data-mode="keyboard"] #tools,
+    main[data-mode="shortcuts"] #tools {
+      max-height: 54dvh;
+    }
+    #keyboard,
+    #physical,
+    #textKeys,
+    #clip,
+    #custom {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+    }
+    #physical > div,
+    #mods,
+    #editMods,
+    #keyModes,
+    #custom > div {
+      display: flex;
+      gap: 4px;
+    }
+    #physical button,
+    #mods button,
+    #editMods button,
+    #keyModes button {
+      border-radius: 9px;
+      font-size: 14px;
+      padding: 4px 0;
+      min-height: 39px;
+    }
+    #keyModes {
+      background: #172027;
+      border-radius: 12px;
+      padding: 3px;
+      gap: 2px;
+    }
+    #keyModes button {
+      background: none;
+      font-size: 12px;
+      min-height: 34px;
+      color: var(--muted);
+    }
+    #keyModes button[aria-pressed="true"] {
+      color: var(--mint);
+      background: #29423f;
+    }
+    #keyModes button:last-child {
+      flex: 1.3;
+    }
+    #mods button,
+    #editMods button {
+      color: #a4d9cf;
+      background: #1e3234;
+    }
+    #mods [aria-pressed="true"],
+    #editMods [aria-pressed="true"],
+    #physical [aria-pressed="true"],
+    #physical button:active {
+      background: var(--mint);
+      color: #133328;
+    }
+    #physical [data-code="Backspace"],
+    [data-key="back"] {
+      touch-action: none;
+    }
+    #clip textarea {
+      width: 100%;
+      height: 76px;
+      flex: auto;
+    }
+    #clip p {
+      font-size: 12px;
+      line-height: 1.5;
+      margin: 0;
+    }
+    #clipStatus {
+      color: var(--mint);
+      min-height: 18px;
+    }
+    #clip button {
+      font-size: 14px;
+    }
+    #custom,
+    #addShortcut {
+      grid-column: 1/-1;
+    }
+    #custom > div button:first-child {
+      text-align: left;
+      padding: 7px 12px;
+      overflow-wrap: anywhere;
+    }
+    #custom small {
+      display: block;
+      font-weight: 400;
+      margin-top: 3px;
+    }
+    #custom button:last-child {
+      flex: 0 0 60px;
+      color: var(--muted);
+    }
+    #addShortcut {
+      background: #1e3230;
+      color: var(--mint);
+    }
+    #editor {
+      background: #172127;
+      color: #f3f7fa;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      width: min(94vw, 415px);
+      padding: 18px;
+      max-height: 90dvh;
+    }
+    #editor::backdrop {
+      background: #040809b8;
+    }
+    #editor h2 {
+      font-size: 19px;
+      margin: 0;
+    }
+    #editor label {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin: 15px 0;
+    }
+    #editor input,
+    #editor select {
+      display: block;
+      background: #29333b;
+      color: white;
+      width: 100%;
+      height: 44px;
+      border: none;
+      border-radius: 10px;
+      margin-top: 5px;
+      padding: 8px 12px;
+      font: 16px system-ui;
+      letter-spacing: normal;
+      text-align: left;
+      -webkit-user-select: text;
+    }
+    #editor button {
+      font-size: 14px;
+    }
+    #preview {
+      color: var(--mint);
+      display: block;
+      margin: 14px 0;
+      font-size: 16px;
+    }
+    #removeShortcut {
+      color: #ffafa7;
+    }
+    #saveProblem:empty {
+      display: none;
+    }
+    @media (orientation: landscape) and (max-height: 600px) {
+      main[data-mode="keyboard"] #tools,
+      main[data-mode="shortcuts"] #tools {
+        max-height: 100%;
+      }
+      main[data-mode="keyboard"],
+      main[data-mode="shortcuts"] {
+        grid-template-columns: minmax(0, 1fr) minmax(310px, 56%);
+      }
+      main[data-mode="keyboard"] .quick,
+      main[data-mode="shortcuts"] .quick {
+        display: none;
+      }
+      main[data-mode="keyboard"] #tools,
+      main[data-mode="shortcuts"] #tools {
+        grid-row: 1/3;
+      }
+      #physical,
+      #keyboard {
+        gap: 4px;
+      }
+      #physical button,
+      #mods button {
+        min-height: 33px;
+      }
+    }
+
+    #computers {
+      flex: 0 1 auto;
+      min-height: 36px;
+      padding: 4px 10px;
+      font-size: 13px;
+      max-width: 42%;
+    }
+    #computers,
+    .ellipsis {
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+    #hosts {
+      width: min(420px, 94vw);
+      max-height: 86dvh;
+      background: var(--ink);
+      color: inherit;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 16px;
+    }
+    #hosts::backdrop {
+      background: #0009;
+    }
+    #hosts .row {
+      margin-bottom: 9px;
+    }
+    #hosts input {
+      width: 100%;
+      padding: 13px;
+      margin-bottom: 8px;
+      -webkit-user-select: text;
+    }
+    #hostList button:not(:first-child),
+    #hosts .row button:last-child {
+      flex: 0 0 54px;
+    }
+    #hostList button:first-child {
+      text-align: left;
+      padding-left: 12px;
+      overflow-wrap: anywhere;
+    }
+    #hostList small {
+      font-size: 11px;
+      display: block;
+    }
+    #hosts p {
+      margin: 8px 0;
+    }
+    #cover {
+      width: 46px;
+      height: 46px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+    #trackInfo {
+      flex: 1;
+      min-width: 0;
+    }
+    #trackInfo small {
+      display: block;
+    }
+    #mediaPanel button,
+    #slides button {
+      font-size: 14px;
+    }
+    #mediaPanel button:disabled {
+      opacity: 0.48;
+    }
+    #videoMode[aria-pressed="true"],
+    #laser[aria-pressed="true"] {
+      background: var(--mint);
+      color: var(--ink);
+    }
+    #laser[aria-pressed="true"] {
+      background: #ff9289;
+    }
+    main[data-mode="slides"] #tools,
+    main[data-mode="mediaPanel"] #tools {
+      max-height: min(48dvh, 320px);
+    }
+    @media (max-height: 600px) and (orientation: landscape) {
+      main[data-mode="slides"] #tools,
+      main[data-mode="mediaPanel"] #tools {
+        max-height: 100%;
+      }
+    }
+    @media (max-width: 380px) {
+      header strong {
+        font-size: 15px;
+      }
+      header strong:before {
+        display: none;
+      }
+    }
+  </style>
+  <header>
+    <strong>Pocket Pad</strong
+    ><button id="computers" aria-label="管理电脑">电脑</button
+    ><small id="status">等待配对</small>
+  </header>
+  <dialog id="hosts">
+    <div class="row">
+      <strong style="flex: 1">我的电脑</strong
+      ><button id="doneHosts">完成</button>
+    </div>
+    <small id="here"></small>
+    <p>点地址切换。首次连接需输入目标电脑的配对码。HTTP 仅适合可信网络。</p>
+    <div id="hostList"></div>
+    <input
+      id="nickname"
+      placeholder="电脑名称（可选）"
+      aria-label="电脑名称"
+      maxlength="18"
+    />
+    <input
+      id="address"
+      placeholder="例如 192.168.1.8:8080"
+      aria-label="局域网地址"
+      autocapitalize="off"
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <div class="row">
+      <button class="primary" id="saveHost">保存电脑</button
+      ><button id="resetHost">清空</button>
+    </div>
+    <small id="hostHint" role="status"></small>
+  </dialog>
+  <form>
+    <small>WINDOWS / MAC · 局域网</small>
+    <h1>连接电脑</h1>
+    <p>
+      输入电脑配对页中的 8 位配对码。<br />配对后会记住此浏览器，请仅在个人设备上使用。
+    </p>
+    <input
+      aria-label="配对码"
+      required
+      pattern="[0-9]{8}"
+      maxlength="8"
+      inputmode="numeric"
+      autocomplete="off"
+      placeholder="00000000"
+    />
+    <button class="primary">配对</button>
+  </form>
+  <main hidden>
+    <nav class="row quick" aria-label="系统快捷键">
+      <button data-key="desktop">显示桌面</button>
+      <button
+        id="switcher"
+        data-key="switch"
+        aria-description="长按左右滑动选择，松手确认"
+      >
+        快速切换
+      </button>
+      <button data-key="overview">窗口总览</button>
+    </nav>
+    <div id="pad">
+      <button id="expand" aria-label="全屏触摸板"></button>
+      <p>单指移动 · 轻点左键 · 双击拖动<br />双指滚动或缩放 · 三指切换桌面</p>
+      <span id="feedback"></span>
+    </div>
+    <div id="clicks" class="row">
+      <button data-key="click">左键</button
+      ><button data-key="secondary">右键</button>
+    </div>
+    <div id="tools" hidden>
+      <section id="mediaPanel" hidden aria-label="媒体控制">
+        <div class="row">
+          <img id="cover" hidden alt="" />
+          <div id="trackInfo">
+            <div class="ellipsis" id="song">系统媒体</div>
+            <small id="artist" class="ellipsis"></small>
+          </div>
+          <button style="flex: 0 0 80px" id="videoMode" aria-pressed="false">
+            网页视频
+          </button>
+        </div>
+        <div class="row" id="timeline" hidden>
+          <output id="position"></output
+          ><input
+            id="seek"
+            type="range"
+            min="0"
+            step="1"
+            aria-label="播放进度"
+          /><output id="duration"></output>
+        </div>
+        <div class="row">
+          <button id="rewind" disabled>−10 秒</button
+          ><button id="fullscreen">全屏</button
+          ><button id="forward" disabled>+10 秒</button>
+        </div>
+        <div class="row media" role="group" aria-label="媒体控制">
+          <button data-key="previous" aria-label="上一首" title="上一首">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 5v14 M19 5L8 12l11 7Z" />
+            </svg></button
+          ><button
+            data-key="playPause"
+            aria-label="播放或暂停"
+            title="播放或暂停"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 5v14l10-7Z M17 6v12 M21 6v12" />
+            </svg></button
+          ><button data-key="next" aria-label="下一首" title="下一首">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19 5v14 M5 5l11 7-11 7Z" />
+            </svg></button
+          ><button
+            data-key="mute"
+            aria-label="静音或取消静音"
+            title="静音或取消静音"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 9h4l5-4v14l-5-4H3Z M16 9l6 6m0-6-6 6" />
+            </svg>
+          </button>
+        </div>
+        <div class="row media" role="group" aria-label="音量">
+          <button data-key="volumeDown" aria-label="音量减" title="音量减">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 9h4l5-4v14l-5-4H3Z M15 12h7" />
+            </svg>
+          </button>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            id="volume"
+            aria-label="系统音量"
+            disabled
+          />
+          <output id="volumeValue" for="volume">…</output>
+          <button data-key="volumeUp" aria-label="音量加" title="音量加">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 9h4l5-4v14l-5-4H3Z M15 12h7 M18.5 8.5v7" />
+            </svg>
+          </button>
+        </div>
+      </section>
+      <section id="shortcuts" hidden aria-label="更多快捷键">
+        <button id="addShortcut">＋ 自定义快捷键</button>
+        <div id="custom" hidden></div>
+        <button data-key="copy">复制</button>
+        <button data-key="paste">粘贴</button>
+        <button data-key="selectAll">全选</button>
+        <button data-key="undo">撤销</button>
+        <button data-key="find">查找</button>
+        <button data-key="save">保存</button>
+        <button data-key="newTab">新标签页</button>
+        <button data-key="refresh">刷新</button>
+        <button data-key="search">系统搜索</button>
+        <button id="tune" style="grid-column: 1/-1; color: var(--mint)">
+          触控设置与手势
+        </button>
+      </section>
+      <section id="keyboard" hidden>
+        <nav id="keyModes" aria-label="键盘布局"></nav>
+        <div id="mods" aria-label="修饰键"></div>
+        <div id="physical"></div>
+        <div id="textKeys">
+          <div class="row">
+            <textarea
+              placeholder="输入文字后发送"
+              aria-label="文字"
+              maxlength="1024"
+            ></textarea
+            ><button class="primary" id="send">发送</button>
+          </div>
+          <div class="row">
+            <button data-key="esc">Esc</button
+            ><button data-key="tab">Tab</button
+            ><button data-key="space">空格</button
+            ><button data-key="back">退格</button
+            ><button data-key="enter">回车</button>
+          </div>
+          <div class="row">
+            <button data-key="left">←</button><button data-key="up">↑</button
+            ><button data-key="down">↓</button
+            ><button data-key="right">→</button
+            ><button data-key="del">Del</button>
+          </div>
+        </div>
+        <div id="clip" hidden>
+          <p>按需同步纯文本 · 最多 32 KiB · 仅限可信网络</p>
+          <div class="row">
+            <button id="pastePhone">读取手机</button
+            ><button id="pull">读取电脑</button>
+          </div>
+          <textarea
+            id="clipText"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            aria-label="剪贴板中转框"
+            placeholder="在这里粘贴或编辑文字"
+          ></textarea>
+          <div class="row">
+            <button id="copyPhone">复制到手机</button
+            ><button id="push" class="primary">复制到电脑</button>
+          </div>
+          <p id="clipStatus" role="status"></p>
+        </div>
+      </section>
+      <section id="slides" hidden>
+        <div class="row">
+          <button data-key="left">上一页</button
+          ><button data-key="right" class="primary">下一页</button>
+        </div>
+        <div class="row">
+          <button id="firstSlide">从头放映</button
+          ><button id="currentSlide">当前页放映</button
+          ><button data-key="esc">退出放映</button>
+        </div>
+        <div class="row">
+          <button id="laser" aria-pressed="false">激光笔</button
+          ><button id="black">黑屏</button><button id="white">白屏</button>
+        </div>
+        <div class="row">
+          <output id="clock">00:00</output><button id="timer">开始计时</button
+          ><button id="zero">重置</button>
+        </div>
+        <small>请聚焦 PowerPoint。激光笔开启后，滑动触摸板指示。</small>
+      </section>
+      <section id="settings" hidden>
+        <label class="setting"
+          >指针速度<input
+            id="speed"
+            type="range"
+            min=".5"
+            max="4"
+            step=".25"
+            value="1.75" /><output></output
+        ></label>
+        <label class="setting"
+          >移动加速<input
+            id="accel"
+            type="range"
+            min="0"
+            max="2"
+            step=".1"
+            value=".8" /><output></output
+        ></label>
+        <label class="setting"
+          >滚动速度<input
+            id="scroll"
+            type="range"
+            min=".5"
+            max="3"
+            step=".25"
+            value="1" /><output></output
+        ></label>
+        <label class="setting"
+          >惯性滚动<input id="inertia" type="checkbox" checked
+        /></label>
+        <p>
+          双击后按住滑动可拖动，也可长按拖动。双指轻点右键，捏合缩小，张开放大。三指左右滑动切换桌面，上滑打开总览，下滑显示桌面。加速设为
+          0 可关闭。
+        </p>
+        <button id="back">返回快捷键</button>
+      </section>
+    </div>
+    <nav id="tabs" aria-label="控制模式">
+      <button data-mode-button="pad" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M3 4h18v16H3z M3 15h18 M12 15v5" /></svg
+        >触摸板</button
+      ><button data-mode-button="keyboard" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path
+            d="M2 5h20v14H2z M6 9h.5m3 0h.5m3 0h.5m3 0h.5M6 12h.5m3 0h.5m3 0h.5m3 0h.5M8 15h8"
+          /></svg
+        >键盘</button
+      ><button data-mode-button="mediaPanel" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M4 4h16v16H4z M10 8l6 4-6 4z" /></svg
+        >媒体</button
+      ><button data-mode-button="slides" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M3 4h18v12H3z M12 16v5m-4 0 4-4 4 4M8 12l3-3 2 2 3-4" /></svg
+        >演示</button
+      ><button data-mode-button="shortcuts" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M5 12h.8M12 12h.8M19 12h.8" /></svg
+        >更多
+      </button>
+    </nav>
+  </main>
+  <dialog id="editor" aria-labelledby="editTitle">
+    <h2 id="editTitle">添加快捷键</h2>
+    <label
+      >名称<input
+        id="shortcutName"
+        placeholder="例如：恢复标签页"
+        maxlength="26"
+        autocomplete="off"
+    /></label>
+    <div id="editMods"></div>
+    <label>主键<select id="keySelect"></select></label>
+    <output id="preview"></output>
+    <p id="saveProblem" role="alert"></p>
+    <div class="row">
+      <button id="removeShortcut">删除</button><button id="dismiss">取消</button
+      ><button class="primary" id="saveShortcut">保存</button>
+    </div>
+  </dialog>
+  <script>
+    /* nacl */
+    /* keyboard */
+    /* gestures */
+    const $ = (q) => document.querySelector(q),
+      pad = $("#pad"),
+      state = $("#status"),
+      box = $("#textKeys textarea");
+    let token = "",
+      busy = false,
+      queue = [];
+    try {
+      token = sessionStorage.padToken || "";
+    } catch {}
+    const connected =
+      location.protocol === "http:" ? "已配对 · 未加密" : "已配对";
+    function show() {
+      $("form").hidden = !!token;
+      $("main").hidden = !token;
+      if (!token) {
+        focusMode(false);
+        panel("pad");
+      }
+      state.textContent = token ? connected : "等待配对";
+    }
+    let recovering = false,
+      resumeTimer,
+      retryCount = 0,
+      healthTimer,
+      heartbeatTimeout;
+    const encode64 = (bytes) => btoa(String.fromCharCode(...bytes));
+    function deviceKey(create = false) {
+      try {
+        const seed = localStorage.getItem("pocketPadSeed");
+        if (seed)
+          return nacl.sign.keyPair.fromSeed(
+            Uint8Array.from(atob(seed), (v) => v.charCodeAt(0)),
+          );
+        if (!create) return;
+        const bytes = crypto.getRandomValues(new Uint8Array(32));
+        const pair = nacl.sign.keyPair.fromSeed(bytes);
+        localStorage.setItem("pocketPadSeed", encode64(bytes));
+        return pair;
+      } catch {
+        return null;
+      }
+    }
+    function saveSession(value) {
+      token = value;
+      try {
+        if (value) sessionStorage.padToken = value;
+        else sessionStorage.removeItem("padToken");
+      } catch {}
+    }
+    function clearConnection() {
+      kb.hide();
+      const old = socket;
+      socket = null;
+      ready = false;
+      clearTimeout(deadline);
+      clearTimeout(retry);
+      clearInterval(healthTimer);
+      clearTimeout(heartbeatTimeout);
+      if (old) old.close();
+      pending = [];
+      queue = [];
+      stopPicker();
+      track.reset();
+      $("#send").disabled = false;
+    }
+    async function resume() {
+      if (recovering || document.hidden) return;
+      clearTimeout(resumeTimer);
+      clearConnection();
+      saveSession("");
+      const keys = deviceKey();
+      if (!keys) {
+        show();
+        return;
+      }
+      recovering = true;
+      state.textContent = "正在重连…";
+      try {
+        const challenge = await fetch("/challenge", {
+          method: "POST",
+          signal: AbortSignal.timeout(3500),
+        });
+        if (challenge.status === 401) {
+          show();
+          return;
+        }
+        if (!challenge.ok) throw Error();
+        const id = await challenge.text();
+        if (
+          !id.startsWith("pocket-pad-v2:" + location.origin + ":") ||
+          id.length > 256
+        )
+          throw Error();
+        const proof = encode64(
+          nacl.sign.detached(new TextEncoder().encode(id), keys.secretKey),
+        );
+        const result = await fetch("/resume", {
+          method: "POST",
+          headers: { "X-Pad-Challenge": id },
+          body: proof,
+          signal: AbortSignal.timeout(3500),
+        });
+        if (result.status === 401) {
+          show();
+          state.textContent = "请重新配对";
+          return;
+        }
+        if (!result.ok) throw Error();
+        saveSession(await result.text());
+        retryCount = 0;
+        show();
+        connect();
+      } catch {
+        state.textContent = "离线 · 等待重连";
+        resumeTimer = setTimeout(
+          resume,
+          Math.min(15000, 750 * 2 ** Math.min(5, retryCount++)),
+        );
+      } finally {
+        recovering = false;
+      }
+    }
+    function wake() {
+      if (document.hidden || recovering) return;
+      if (!token) {
+        if (deviceKey()) resume();
+        return;
+      }
+      if (!socket) {
+        connect();
+        return;
+      }
+      if (ready && socket.readyState === WebSocket.OPEN) {
+        socket.send("ping");
+        clearTimeout(heartbeatTimeout);
+        heartbeatTimeout = setTimeout(() => fallback(socket), 4000);
+      }
+    }
+    async function pair(credential) {
+      clearTimeout(resumeTimer);
+      const keys = deviceKey(true);
+      state.textContent = "正在配对…";
+      $("form button").disabled = true;
+      try {
+        const r = await fetch("/pair", {
+          method: "POST",
+          headers: keys ? { "X-Pad-Device": encode64(keys.publicKey) } : {},
+          body: credential,
+        });
+        if (!r.ok)
+          throw Error(
+            r.status === 429 ? "请在电脑托盘中重置配对" : "配对码错误或已使用",
+          );
+        clearConnection();
+        saveSession(await r.text());
+        $("form input").value = "";
+        show();
+        connect();
+      } catch (err) {
+        show();
+        state.textContent = err.message;
+      } finally {
+        $("form button").disabled = false;
+      }
+    }
+    $("form").onsubmit = (e) => {
+      e.preventDefault();
+      pair($("form input").value);
+    };
+    function checkQR() {
+      const secret = new URLSearchParams(location.hash.slice(1)).get("pair");
+      if (!secret) return;
+      history.replaceState(null, "", location.pathname);
+      $("main").hidden = true;
+      pair(secret);
+    }
+
+    window.addEventListener("hashchange", checkQR);
+
+    // Keep input ordered without waiting a network round trip per sample.
+    let socket,
+      ready = false,
+      pending = [],
+      deadline,
+      retry;
+    function armTimeout() {
+      clearTimeout(deadline);
+      if (socket && (!ready || pending.length))
+        deadline = setTimeout(() => fallback(socket), 2500);
+    }
+    function fallback(ws) {
+      if (!ws || ws !== socket) return;
+      kb.stopRepeat();
+      clearInterval(healthTimer);
+      clearTimeout(heartbeatTimeout);
+      state.textContent = "连接中断 · 正在重连";
+      socket = null;
+      ready = false;
+      clearTimeout(deadline);
+      ws.close();
+      // Never replay a click or text whose delivery is uncertain.
+      if (pending.length || track.dragging || picker) {
+        pending = [];
+        queue = [];
+        stopPicker();
+        track.reset();
+        $("#send").disabled = false;
+        state.textContent = "连接中断，请检查输入";
+      }
+      pump();
+      clearTimeout(retry);
+      if (token && !document.hidden)
+        retry = setTimeout(
+          connect,
+          Math.min(12000, 750 * 2 ** Math.min(4, retryCount++)),
+        );
+    }
+    function connect() {
+      clearTimeout(retry);
+      if (!token || socket) return;
+      if (busy || track.count || picker) {
+        retry = setTimeout(connect, 300);
+        return;
+      }
+      const scheme = location.protocol === "https:" ? "wss:" : "ws:";
+      let ws;
+      try {
+        ws = new WebSocket(scheme + "//" + location.host + "/stream");
+      } catch {
+        return;
+      }
+      socket = ws;
+      armTimeout();
+      ws.onopen = () => {
+        if (socket === ws) ws.send(token);
+      };
+      ws.onclose = () => fallback(ws);
+      ws.onmessage = ({ data }) => {
+        if (ws !== socket) return;
+        if (data === "ready") {
+          ready = true;
+          retryCount = 0;
+          clearInterval(healthTimer);
+          healthTimer = setInterval(wake, 12000);
+          state.textContent = connected;
+        } else if (data === "pong") {
+          clearTimeout(heartbeatTimeout);
+          return;
+        } else if (data === "ok" && pending.length) {
+          complete(pending.shift());
+        } else {
+          if (data === "unauthorized") {
+            clearConnection();
+            saveSession("");
+            resume();
+            return;
+          }
+          fallback(ws);
+          return;
+        }
+        armTimeout();
+        pump();
+      };
+    }
+    function complete(item) {
+      if (item.key === "volumeDown" || item.key === "volumeUp")
+        setTimeout(syncVolume, 130);
+      if (item.key === "text") {
+        if (box.value === item.text) box.value = "";
+        $("#send").disabled = false;
+      }
+    }
+    function emit(key, x = 0, y = 0, text = "") {
+      if (queue.length >= 64) {
+        queue = [];
+        stopPicker();
+        track.reset();
+        $("#send").disabled = false;
+        state.textContent = "网络拥堵，请检查输入";
+        return;
+      }
+      if (picker && !key.startsWith("switch")) return;
+      const last = queue.at(-1);
+      if (
+        key === "move" &&
+        last?.key === "move" &&
+        Math.abs(last.x + x) <= 500 &&
+        Math.abs(last.y + y) <= 500
+      ) {
+        last.x += x;
+        last.y += y;
+      } else {
+        queue.push({ key, x, y, text });
+      }
+      pump();
+    }
+    async function pump() {
+      if (busy || !queue.length || !token) return;
+      if (socket) {
+        if (!ready || socket.readyState !== WebSocket.OPEN) return;
+        while (queue.length && pending.length < 12) {
+          const item = queue.shift();
+          pending.push(item);
+          try {
+            socket.send(JSON.stringify(item));
+          } catch {
+            fallback(socket);
+            return;
+          }
+          if (pending.length === 1) armTimeout();
+        }
+        return;
+      }
+      // Compatibility path for browsers or networks that refuse an upgrade.
+      busy = true;
+      try {
+        while (queue.length) {
+          const item = queue.shift();
+          item.x = Math.max(-500, Math.min(500, item.x));
+          item.y = Math.max(-500, Math.min(500, item.y));
+          const r = await fetch("/event", {
+            method: "POST",
+            headers: { Authorization: "Bearer " + token },
+            body: JSON.stringify(item),
+            signal: AbortSignal.timeout(3000),
+          });
+          if (r.status === 401 || r.status === 403) {
+            clearConnection();
+            saveSession("");
+            resume();
+            return;
+          }
+          if (!r.ok) throw Error("输入失败，请检查电脑");
+          complete(item);
+          state.textContent = connected;
+        }
+      } catch (err) {
+        queue = [];
+        stopPicker();
+        track.reset();
+        state.textContent = err.message || "连接中断";
+      } finally {
+        busy = false;
+        $("#send").disabled = false;
+      }
+    }
+    document
+      .querySelectorAll("[data-key]")
+      .forEach((b) => (b.onclick = () => emit(b.dataset.key)));
+    const kb = initKeyboard({
+      os: "__HOST_OS__",
+      send: emit,
+      session: () => token,
+    });
+    const switchButton = $("#switcher");
+    let picker = null;
+    function stopPicker(action) {
+      if (!picker) return;
+      const p = picker;
+      picker = null;
+      clearTimeout(p.timer);
+      clearInterval(p.keep);
+      clearInterval(p.repeat);
+      switchButton.classList.remove("selecting");
+      pad.classList.remove("choosing");
+      if (p.active && action) emit(action);
+    }
+    switchButton.oncontextmenu = (e) => e.preventDefault();
+    switchButton.onclick = (e) => {
+      if (e.detail === 0 && !picker) emit("switch");
+    };
+    switchButton.onpointerdown = (e) => {
+      if (picker || track.count || e.button !== 0 || !e.isPrimary) return;
+      switchButton.setPointerCapture(e.pointerId);
+      const p = (picker = {
+        id: e.pointerId,
+        x: e.clientX,
+        edge: 0,
+        active: false,
+      });
+      p.timer = setTimeout(() => {
+        p.active = true;
+        switchButton.classList.add("selecting");
+        pad.classList.add("choosing");
+        p.keep = setInterval(() => {
+          if (!busy) emit("switchAlive");
+        }, 600);
+        emit("switchStart");
+      }, 350);
+    };
+    switchButton.onpointermove = (e) => {
+      const p = picker;
+      if (!p?.active || p.id !== e.pointerId) return;
+      const step = 32;
+      const n = Math.trunc((e.clientX - p.x) / step);
+      p.x += n * step;
+      for (let i = 0; i < Math.abs(n); i++)
+        emit(n > 0 ? "switchRight" : "switchLeft");
+      const edge = e.clientX < 24 ? -1 : e.clientX > innerWidth - 24 ? 1 : 0;
+      if (p.edge !== edge) {
+        clearInterval(p.repeat);
+        p.edge = edge;
+        if (edge)
+          p.repeat = setInterval(
+            () => emit(edge > 0 ? "switchRight" : "switchLeft"),
+            380,
+          );
+      }
+    };
+    switchButton.onpointerup = (e) => {
+      if (picker?.id !== e.pointerId) return;
+      const tap = !picker.active;
+      stopPicker("switchEnd");
+      if (tap) emit("switch");
+    };
+    function cancelPicker() {
+      stopPicker("switchCancel");
+    }
+    switchButton.onpointercancel = cancelPicker;
+    switchButton.onlostpointercapture = cancelPicker;
+    window.addEventListener("pagehide", cancelPicker);
+    window.addEventListener("blur", cancelPicker);
+    const level = $("#volume"),
+      valueLabel = $("#volumeValue");
+    let changing = false,
+      requested = null,
+      refreshing = false,
+      mediaTimer;
+    async function syncVolume() {
+      if (
+        refreshing ||
+        !token ||
+        ($("#mediaPanel").hidden && requested === null)
+      )
+        return;
+      refreshing = true;
+      try {
+        do {
+          const target = requested;
+          requested = null;
+          const response = await fetch("/volume", {
+            method: "POST",
+            headers: { Authorization: "Bearer " + token },
+            body: target === null ? "" : String(target),
+            signal: AbortSignal.timeout(2000),
+          });
+          if (!response.ok) throw Error();
+          const actual = Number(await response.text());
+          if (!Number.isFinite(actual) || actual < 0 || actual > 100)
+            throw Error();
+          if (!changing && requested === null) {
+            level.value = actual;
+            valueLabel.textContent = actual + "%";
+            level.disabled = false;
+          }
+        } while (requested !== null);
+      } catch {
+        requested = null;
+        level.disabled = true;
+        valueLabel.textContent = "不可用";
+      } finally {
+        refreshing = false;
+      }
+    }
+    level.onpointerdown = () => {
+      changing = true;
+    };
+    level.oninput = () => {
+      requested = level.valueAsNumber;
+      valueLabel.textContent = level.value + "%";
+      syncVolume();
+    };
+    level.onpointerup =
+      level.onpointercancel =
+      level.onlostpointercapture =
+        () => {
+          changing = false;
+        };
+    const main = $("main"),
+      tabs = [...document.querySelectorAll("[data-mode-button]")];
+    function panel(name) {
+      kb.hide();
+      cancelPicker();
+      track.abort();
+      main.dataset.mode = name;
+      for (const btn of tabs)
+        btn.setAttribute(
+          "aria-pressed",
+          String(
+            btn.dataset.modeButton ===
+              (name === "settings" ? "shortcuts" : name),
+          ),
+        );
+      $("#tools").hidden = name === "pad";
+      for (const el of document.querySelectorAll("#tools section"))
+        el.hidden = el.id !== name;
+      $("#tools").scrollTop = 0;
+      remotePanel(name);
+      clearInterval(mediaTimer);
+      changing = false;
+      if (name === "mediaPanel") {
+        level.disabled = true;
+        valueLabel.textContent = "…";
+        syncVolume();
+        mediaTimer = setInterval(() => {
+          if (!changing && !document.hidden) syncVolume();
+        }, 1500);
+      }
+    }
+    tabs.forEach(
+      (btn) =>
+        (btn.onclick = () =>
+          panel(
+            main.dataset.mode === btn.dataset.modeButton
+              ? "pad"
+              : btn.dataset.modeButton,
+          )),
+    );
+    $("#tune").onclick = () => panel("settings");
+    $("#back").onclick = () => panel("shortcuts");
+    let elapsed = 0,
+      running = 0;
+    function tickClock() {
+      const s = Math.floor(
+        (elapsed + (running ? Date.now() - running : 0)) / 1000,
+      );
+      $("#clock").textContent =
+        String(Math.floor(s / 60)).padStart(2, "0") +
+        ":" +
+        String(s % 60).padStart(2, "0");
+    }
+    $("#timer").onclick = () => {
+      if (running) {
+        elapsed += Date.now() - running;
+        running = 0;
+      } else running = Date.now();
+      $("#timer").textContent = running ? "暂停计时" : "开始计时";
+      tickClock();
+    };
+    $("#zero").onclick = () => {
+      elapsed = 0;
+      if (running) running = Date.now();
+      tickClock();
+    };
+    setInterval(() => {
+      if (running && !$("#slides").hidden) tickClock();
+    }, 500);
+    const prefs = {};
+    document.querySelectorAll("#settings input").forEach((input) => {
+      const checkbox = input.type === "checkbox",
+        key = "pad." + input.id;
+      try {
+        const v = localStorage.getItem(key);
+        if (v !== null) {
+          if (checkbox) input.checked = v === "true";
+          else input.value = v;
+        }
+      } catch {}
+      input.oninput = () => {
+        prefs[input.id] = checkbox ? input.checked : input.valueAsNumber;
+        if (!checkbox) input.nextElementSibling.textContent = input.value + "×";
+        try {
+          localStorage.setItem(key, prefs[input.id]);
+        } catch {}
+      };
+      input.oninput();
+    });
+    $("#send").onclick = () => {
+      if (box.value) {
+        $("#send").disabled = true;
+        emit("text", 0, 0, box.value);
+      }
+    };
+    const track = createTrackpad({
+      send: emit,
+      settings: () => ({ ...prefs }),
+      active: (label) => {
+        pad.classList.toggle("active", !!label);
+        $("#feedback").textContent = label === "触控" ? "" : label;
+      },
+    });
+    const expand = $("#expand");
+    function focusMode(on) {
+      track.abort();
+      document.body.classList.toggle("focus", on);
+      expand.setAttribute("aria-label", on ? "退出全屏" : "全屏触摸板");
+      expand.innerHTML = on
+        ? "退出"
+        : '<svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>';
+    }
+    expand.onclick = async () => {
+      const on = !document.body.classList.contains("focus");
+      focusMode(on);
+      try {
+        if (on && document.fullscreenEnabled)
+          await document.documentElement.requestFullscreen();
+        else if (!on && document.fullscreenElement)
+          await document.exitFullscreen();
+      } catch {} // Layout-only focus mode also works in iPhone Safari.
+    };
+    document.onfullscreenchange = () => focusMode(!!document.fullscreenElement);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") focusMode(false);
+    });
+    pad.ontouchstart = (e) => {
+      if (expand.contains(e.target)) return;
+      e.preventDefault();
+      if (!picker) track.start(e.touches);
+    };
+    pad.ontouchmove = (e) => {
+      if (!track.count) return;
+      e.preventDefault();
+      track.move(e.touches);
+    };
+    pad.ontouchend = (e) => {
+      if (!track.count) return;
+      e.preventDefault();
+      track.finish();
+    };
+    pad.ontouchcancel = () => track.abort();
+    for (const type of ["gesturestart", "gesturechange", "gestureend"]) {
+      pad.addEventListener(type, (e) => e.preventDefault(), { passive: false });
+    }
+    document.addEventListener(
+      "touchstart",
+      (e) => {
+        if (!pad.contains(e.target)) track.stopMotion();
+      },
+      {
+        capture: true,
+        passive: true,
+      },
+    );
+    function suspend() {
+      cancelPicker();
+      track.abort();
+    }
+    window.addEventListener("pagehide", suspend);
+    window.addEventListener("blur", suspend);
+    window.addEventListener("orientationchange", suspend);
+    document.onvisibilitychange = () => {
+      if (document.hidden) suspend();
+      else wake();
+    };
+    window.addEventListener("online", wake);
+    window.addEventListener("pageshow", (e) => {
+      if (e.persisted) wake();
+    });
+    /* remote */
+    const remotePanel = createRemote("__HOST_OS__");
+    panel("pad");
+    focusMode(false);
+    show();
+    if (location.hash.includes("pair=")) checkQR();
+    else if (token) connect();
+    else if (deviceKey()) resume();
+  </script>
+</html>

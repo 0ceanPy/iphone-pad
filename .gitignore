@@ -1,0 +1,33 @@
+# Local builds and archives
+/dist/
+/iphone-pad
+*.exe
+*.app/
+*.zip
+*.tar.gz
+*.test
+*.out
+*.log
+.DS_Store
+__MACOSX/
+.idea/
+.vscode/
+node_modules/
+
+# Local configuration, certificates and pairing state
+.env
+.env.*
+!.env.example
+config.local.*
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+device.pub
+address
+running.lock
+.pad-*
+PocketPad/
