@@ -45,7 +45,7 @@ jobs:
           ./build-mac.sh
           ./build-mac.sh direct
           for app in dist/*.app; do
-            lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/PocketPad"
+            lipo "$app/Contents/MacOS/PocketPad" -verify_arch arm64 x86_64
             codesign --verify --all-architectures "$app"
           done
       - name: Cross-compile Windows GUI executables
